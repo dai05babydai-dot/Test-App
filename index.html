@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>制作管理アプリ</title>
+  <style>
+    .card {
+      border: 1px solid #ccc;
+      padding: 10px;
+      margin: 10px 0;
+      border-radius: 8px;
+    }
+    button {
+      margin-right: 5px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>制作管理アプリ</h1>
+
+  <input type="text" id="eventName" placeholder="イベント名">
+  <input type="date" id="eventDate">
+  <button onclick="addEvent()">追加</button>
+
+  <div id="list"></div>
+
+  <script>
+    const events = [];
+
+    // 読み込み
+    const saved = localStorage.getItem("events");
+    if (saved) {
+      events.push(...JSON.parse(saved));
+    }
+
+    function save() {
+      localStorage.setItem("events", JSON.stringify(events));
+    }
+
+    function getDiffDays(date) {
+      const today = new Date();
+      const target = new Date(date);
+      const diffTime = target - today;
+      return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function addEvent() {
+      const name = document.getElementById("eventName").value;
+      const date = document.getElementById("eventDate").value;
+
+      if (!name || !date) return;
+
+      events.push({ name, date });
+
+      save();
+      render();
+    }
+
+    function deleteEvent(index) {
+      events.splice(index, 1);
+      save();
+      render();
+    }
+
+    function editEvent(index) {
+      const newName = prompt("イベント名を編集", events[index].name);
+      const newDate = prompt("日付を編集 (YYYY-MM-DD)", events[index].date);
+
+      if (!newName || !newDate) return;
+
+      events[index].name = newName;
+      events[index].date = newDate;
+
+      save();
+      render();
+    }
+
+    function render() {
+      const list = document.getElementById("list");
+      list.innerHTML = "";
+
+      // 日数でソート（昇順）
+      events.sort((a, b) => getDiffDays(a.date) - getDiffDays(b.date));
+
+      for (let i = 0; i < events.length; i++) {
+        const diffDays = getDiffDays(events[i].date);
+
+        const card = document.createElement("div");
+        card.className = "card";
+
+        card.innerHTML = `
+          <strong>${events[i].name}</strong><br>
+          あと ${diffDays} 日<br><br>
+          <button onclick="editEvent(${i})">編集</button>
+          <button onclick="deleteEvent(${i})">削除</button>
+        `;
+
+        list.appendChild(card);
+      }
+    }
+
+    render();
+  </script>
+
+</body>
+</html>
